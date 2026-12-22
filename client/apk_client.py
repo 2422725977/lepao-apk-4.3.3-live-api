@@ -25,6 +25,7 @@
   python3 apk_client.py form User/User
   python3 apk_client.py form Run/recordDetailV270 '{"record_id":"123"}'
   python3 apk_client.py --local json report/getOssSts
+  python3 apk_client.py --local --refresh [ACCOUNT]          # 用 refresh_token 续期并写回账号文件
 """
 from __future__ import annotations
 
@@ -85,6 +86,7 @@ def load_identity() -> tuple[str, str, str]:
 
 
 def _base_params(extra, uid, token, device, school_id) -> dict:
+    u, t = uid, token
     if uid is None or token is None:
         u, t, d = load_identity()
         uid, token = uid or u, token or t
@@ -193,11 +195,42 @@ def local_call(path: str, extra: dict | None = None, proto: str = "form", host: 
     return _parse_http(r.status, raw)
 
 
+# ── 登录态续期：Login/RefreshToken（JSON 协议）──────────────────────
+def refresh(local: bool = True, account: str | None = None) -> dict:
+    """用 refresh_token 换新的 access_token / refresh_token，并写回账号文件。"""
+    acct = account or os.environ.get("LEPAO_ACCOUNT")
+    p = os.path.expanduser(f"~/.lepao/accounts/{acct}.json" if acct else "~/.lepao/token.json")
+    d = json.load(open(p))
+    access, refresh_tok = d.get("token", ""), d.get("refresh", "")
+    uid, device = str(d.get("uid", "")), d.get("mobileDeviceId", DEFAULT_DEVICE)
+    if not (access and refresh_tok):
+        raise SystemExit(f"{p} 缺少 token/refresh")
+    extra = {"access_token": access, "refresh_token": refresh_tok, "token": access}
+    fn = local_call if local else phone_call
+    res = fn("Login/RefreshToken", extra, proto="json", uid=uid, token=access, device=device)
+    if res.get("status") == 1 and isinstance(res.get("data"), dict):
+        nd = res["data"]
+        d.update({
+            "token": nd.get("access_token", d.get("token")),
+            "refresh": nd.get("refresh_token", d.get("refresh")),
+            "refresh_expire": nd.get("refresh_expire", d.get("refresh_expire")),
+            "uid": str(nd.get("uid", d.get("uid"))),
+            "refreshed_at": int(time.time()),
+        })
+        json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
+        res["saved_to"] = p
+    return res
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     local = False
     if args and args[0] == "--local":
         local, args = True, args[1:]
+    if args and args[0] == "--refresh":
+        acct = args[1] if len(args) > 1 else None
+        print(json.dumps(refresh(local=local, account=acct), ensure_ascii=False, indent=1))
+        raise SystemExit(0)
     if len(args) < 2:
         print(__doc__)
         raise SystemExit(1)

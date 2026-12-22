@@ -147,3 +147,22 @@ python3 auto_ticket.py --adb-relogin --wait-approve 30 --flows /tmp/lpx4/mitm6.f
 - 二维码内容 = `http://<HOST>:<PORT>/t/<ticket>`，ticket 固定 → 图片不变；变的是它里面 QQ accesstoken 的有效期（~15 分钟）。
 - 想要新码：重新授权一次（`auto_ticket.py --adb-relogin …`）即可，一条命令出票 + 出二维码。
 - 无法做成「每分钟自动换票」：服务端要求 nonce/lpm7 与 QQ 授权请求一致，不能自行伪造新票。
+
+## 10. 登录态分享与续期（`--refresh`）
+
+把**自己的**账号交给别人/另一台设备用，不需要「抓号器」——登录态就是账号文件里的几个字段：
+
+| 字段 | 含义 |
+|---|---|
+| `uid` | 用户 ID（殇. = 22136346） |
+| `token` | access_token（32 位 hex），所有接口的 `token` 参数 |
+| `refresh` | refresh_token，续期用 |
+| `refresh_expire` | refresh_token 过期时间（Unix 秒，约 31 天后） |
+| `mobileDeviceId` | 会话绑定的设备 ID，**必须一起带走**（不绑 IP） |
+
+- 分享：把 `~/.lepao/accounts/qq.json`（或 `~/.lepao/token.json`）整个复制到对方机器的同一路径 → `python3 apk_client.py --local form User/User` 直接可用。对方不需要装 App、不需要手机号验证码、不需要 QQ。
+- 续期：`python3 apk_client.py --local --refresh [ACCOUNT]` → `POST /v3/api.php/Login/RefreshToken`（JSON 协议），请求字段 `access_token / refresh_token / token(=access_token) / uid` + 公共参数；返回新的 `access_token / refresh_token / refresh_expire` 并写回账号文件（`LEPAO_ACCOUNT=qq` 时写 `~/.lepao/accounts/qq.json`）。
+- 实测 2026-12-23 02:16：`LEPAO_ACCOUNT=qq python3 apk_client.py --local --refresh` → status 1，返回新 `access_token`（EAC86A79AE1C29B6B79291AA08B7B44B…）新 `refresh_expire`=1800641796；随后 `LEPAO_ACCOUNT=qq python3 apk_client.py --local form User/User` → status 1（name 殇.）。
+- 互踢：同一账号新的**登录**（quickLoginV339 / loginAdmin 等）会把旧会话顶下线（旧 token 调接口返回 `102 该账号已在其他手机登录，您已被下线！`，手机 App 弹「我知道了」）。所以把 token 分享出去后，原设备（手机 App）可能被踢；要用就统一用分享的 token/refresh。
+- 手机号登录：App 的 `type=1` 手机号+短信验证码登录本仓库未抓包；当前账号是 QQ 授权登录（User/User `type=2`、`phone=""`），分享登录态不依赖手机号。
+- 注意：`~/.lepao/token.json` 是默认账号文件；02:16 实测它已是旧会话（status 102），最新可用的是 `~/.lepao/accounts/qq.json`。

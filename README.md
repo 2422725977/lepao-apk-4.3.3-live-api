@@ -16,6 +16,7 @@
 | [`docs/05-key-encryption.md`](docs/05-key-encryption.md) | **`key=` 密文已解出**：AES-128-CBC 静态 key/iv、salt 签名公式、内存快照取法、验证矩阵 |
 | [`docs/06-qr-login.md`](docs/06-qr-login.md) | **扫码登录电脑后台（lerun.lptiyu.com）链路已打通**：createCode → `SchoolAdmin/loginAdmin(ticket)` → checkCode；本机 `--confirm` 免手机扫；实测普通账号被拒「你不是管理员」 |
 | [`client/apk_client.py`](client/apk_client.py) | 可运行客户端：双协议（`json` / `form`）+ 签名 + 响应解密，支持 `--local` 直连与 `adb shell curl` |
+| `apk_client.py --refresh` | 登录态续期：`Login/RefreshToken`（JSON 协议）换新 access/refresh 并写回账号文件（实测 status 1） |
 | [`docs/07-quick-login-ticket.md`](docs/07-quick-login-ticket.md) | **跨机登录（QQ/微信授权凭证票据 → 二维码/链接 → 任意机器换 token）**：`quickLoginV339` 明文、签名、nonce/lpm7、错误对照、实测记录、微信 `type=3` 现状 |
 | [`client/qr_login.py`](client/qr_login.py) | 电脑后台扫码登录：起票 / 渲染二维码 / `--confirm` 本机确认 / 轮询 checkCode / 保存后台会话 |
 | [`client/quick_login_qr.py`](client/quick_login_qr.py) | **跨机登录**：真机捕获明文 → 票据（zlib+base64url）→ 二维码/链接 → 本地 HTTP 服务自动调 `quickLoginV339` 换 token；`--account` 多账号 |

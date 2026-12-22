@@ -70,18 +70,20 @@ sign   = md5(concat + SIGN_KEY).hexdigest()
 
 > 本机直连复现：同一 uid+token，用明文协议从本机（Clash 出口）请求 `User/User` → `102 该账号已在其他手机登录，您已被下线！`；旧小程序协议本机请求 → `101`。用 `adb shell curl`（手机出口）→ `status=1`，data 正常解密。
 
-## 5. `key=` 加密体的接口（未解出）
+## 5. `key=` 加密体接口（新协议，已解出，详见 05）
 
-以下 3 个接口的请求体**只有一个字段** `key=<urlencode(base64 密文，带 %0A 换行)>`，明文参数不可用（明文直发 → `{"status":0,"info":"非法请求"}`）：
+以下接口的请求体只有一个字段 `key=<urlencode(base64 密文)>`，走的是另一套 **JSON-AES** 协议（明文 form 直发 → `{"status":0,"info":"非法请求"}`）：
 
-| 接口 | key 密文解码长度 | 说明 |
-|---|---|---|
-| `Login/RefreshToken` | 544 B | 换 token（每次 App 刷新都会调用） |
-| `Run2/beforeRunV260` | 448 B | **开跑前会话**（跑步链路必需） |
-| `report/getOssSts` | 448 B | OSS STS 临时凭证（上传轨迹必需） |
+| 接口 | 说明 |
+|---|---|
+| `Login/RefreshToken` | 换 token（每次 App 刷新都会调用） |
+| `Run2/beforeRunV260` | 开跑前会话（跑步链路必需） |
+| `report/getOssSts` | OSS STS 临时凭证（上传轨迹必需） |
 
-已尝试并排除：AES-128/192/256 的 CBC/ECB/CFB/OFB/CTR，密钥取 `AES_KEY`、`AES_IV`、两者互换/拼接、`md5/sha1/sha256(SIGN_KEY)`、`APP_KEY`(MMKV)、以及把密文前/后 16 字节当 IV、zero IV 等组合 —— 均无合法 PKCS7 padding。
-`APP_KEY`（MMKV `ID` 文件，35 字节）不是 AES 密钥。
-APK 4.3.3 为 kiwivm/爱加密壳：`classes.dex` 的字符串池可读（`AES/CBC/PKCS5Padding`、`beforeRunV260`、`getOssSts` 等都在），但 jadx 只能还原 3 个壳类，业务代码不在 dex 里。
+- 密文 = `AES-128-CBC/PKCS5`，key/iv 是 App 内存里的两段 16 字节常量（**非**小程序那组 `AES_KEY/AES_IV`）；明文是按键排序的 JSON（含 `lpm7`、`mobileDeviceId`、`mobileModel`、`mobileOsVersion`、`nonce`、`ostype`、`school_id`、`timestamp`、`token`、`uid`、`version`、`version_name`、`sign`）。
+- `sign = md5( SALT + "".join(k+v for k in sorted(params) if k not in ("mobileDeviceId","sign")) )`，SALT 为 16 字符内存常量。
+- 实测：`Run2/beforeRunV260`、`report/getOssSts` 用新协议直调均成功并解出响应；`lpm7` 可省略；sign 里带上 `mobileDeviceId` 会被判 `非法请求`。
+- 响应 `data` 仍是 01 §3 的同一组 `AES_KEY/AES_IV`。
+- 算法、验证矩阵、内存快照取法见 [05-key-encryption.md](05-key-encryption.md)，客户端见 `client/apk_client.py --local json <path>`。
 
-**结论**：这三个接口目前只能读（从抓包/解密响应拿到数据），不能伪造请求。跑步全链路卡在这里（见 03）。
+> 注意：旧协议（明文 form + `md5(concat + SIGN_KEY)`）仍然有效，两套协议按接口分工，见 05 §5。

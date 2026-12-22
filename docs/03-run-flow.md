@@ -57,16 +57,68 @@ callback    base64({"callbackUrl":"https://api2.lptiyu.com/v3/api.php/WpIndex/os
 9  Run/recordDetailV270           权威成绩判定
 ```
 
-## 四、当前卡点
+## 四、2026-12-23 更新：`key=` 已解出，链路可直调
 
-| 步骤 | 状态 | 原因 |
+`key=` 密文 = AES-128-CBC(JSON)，key/iv/salt 均从 App 内存快照取得，详见 [05](05-key-encryption.md)。
+
+| 步骤 | 状态 | 实测 |
 |---|---|---|
-| 2 `beforeRunV260` | 请求发不出去 | 请求体 `key=` 密文算法未知（01 §5）；只能用 App 自己发、我们读响应 |
-| 4 `getTimestampV278` | 未通 | 明文可发但返回「认证信息不全」，缺业务参数键（需抓 App 开跑流程） |
-| 6 `getOssSts` | 请求发不出去 | 同 `key=` 密文 |
-| 8 `stopRunV278` | 未测 | 需要 2/4/6 的句柄与 OSS 上传结果；且带 `flag` 头 |
+| 2 `Run2/beforeRunV260` | ✅ 可直调（新协议 `key=`） | 返回 1981 字符 JSON（自由跑配置）；`lpm7` 可省 |
+| 6 `report/getOssSts` | ✅ 可直调（新协议 `key=`） | 返回 STS 三件套 + `bucket=lptiyu-data` + `callback` |
+| 6' `WpIndex/getOssSts` | ✅ 可直调（**旧协议 form**） | 同样返回 STS 三件套，`Expiration` 不同（另一张临时凭证） |
+| 3 `Run/setRunZone` | 旧协议可达，缺参数 | 空参 → `跑区不存在`（需 `game_id`/`zone_id` 类字段，键名待抓开跑流程） |
+| 4 `Run/getTimestampV278` | 旧协议可达 | 空参 → `status=100 认证信息不全`（可能要求已认证学校或业务参数） |
+| 8 `Run/stopRunV278` | 旧协议可达 | 空参 → `非法请求`（缺业务字段/flag 头） |
+| 9 `Run/recordDetailV270` | 旧协议可达 | 空参 → `记录id不能为空`（需要 `record_id`） |
+| — `Run/runScore` | 旧协议可达 | `学生信息不存在或尚未通过认证`（本账号未认证学校） |
 
-**下一步**（任一即可打通）：
-1. 解出 `key=` 密文（见 05 的尝试与建议方向）；
-2. 或在手机上点「开始乐跑」，用 mitm 抓下 2→4→8 的**响应**与明文参数键名（请求体是密文，但响应可解），确认 `getTimestampV278`/`setRunZone`/`stopRunV278` 需要哪些键；
-3. 或换思路：找第三方已复刻 4.3.3 的实现对照 `key=` 算法。
+### 2026-12-23 接口探测（旧协议 form 空参，本机直连，已登录账号）
+
+> 结果文件：[`data/probe_results.json`](../data/probe_results.json)。`404` = 4.3.1 字符串表里有、4.3.3 服务端已无此路由。
+
+| 接口 | HTTP | status | info |
+|---|---|---|---|
+| `Run/setRunZone` | 200 | 0 | 跑区不存在 |
+| `Run/stopRunV278` | 200 | 0 | 非法请求 |
+| `Run/recordDetailV270` | 200 | 0 | 记录id不能为空 |
+| `Run/runScore` | 200 | 0 | 学生信息不存在或尚未通过认证 |
+| `Run/getTotalRank` | 200 | 0 | 参数错误 |
+| `Run/setRunLocationRecord` | 200 | 0 | 非法请求 |
+| `Run/stopFreeRunV220` | 200 | 100 | 好像出了点问题，请稍后重试~ |
+| `Run/addRunComplain` / `Run/getDeepknowInfo` / `Run/getGeeInfo` | 200 | 0 | 参数错误 |
+| `Run2/getStudentVenaPoint` / `Run2/getVenaPointInfo` | 200 | 100 | 好像出了点问题，请稍后重试~ |
+| `Run2/checkUserDeviceV278` / `Run2/getDeviceCheckInfo` | 200 | 100 | 上传数据失败 |
+| `Run2/getCaptureStatus` | 200 | 0 | 参数异常 |
+| `Run2/gyroscope` | 200 | 0 | 非法请求 |
+| `Report/getOssSign` | 200 | 0 | 非法请求 |
+| `WpIndex/getOssSts` | 200 | 1 | ✅ STS 三件套（旧协议可用） |
+| `Run/getTimestampV278` | 200 | 100 | 认证信息不全 |
+| `Run2/allRecordList` | 200 | 100 | 好像出了点问题，请稍后重试~ |
+| `User/myZone` | 200 | 100 | 被访问用户id不能为空 |
+| `WpLogin/getSchoolInfo` | 200 | 0 | 参数错误 |
+| `Run/getRank`、`Run/uploadRunRecord`、`Run2/checkSlipCode`、`WpIndex/ossCallback`(空 200)、`Running/applyFreeRun`、`Signin/getSinginListV278`、`Rule/newRunning`、`Run2/getTimestampV278` | 404 | — | 4.3.3 服务端无此路由 |
+
+### 新协议（`key=`）已实测可用接口
+
+| 接口 | 结果 |
+|---|---|
+| `Run2/beforeRunV260` | status 1，data 1981 字符 JSON |
+| `report/getOssSts` | status 1，STS 三件套（`Expiration` 2026-12-22T17:00:00Z） |
+| `Login/RefreshToken` | 抓包中 App 正常调用（轮换 token）；本仓库客户端可构造，但调用后旧 token 立即失效 |
+
+### 仍待补的参数（需抓 App 开跑流程）
+
+- `Run/setRunZone`：`zone_id` / `game_id` 键名
+- `Run/stopRunV278`：完整业务体（见 03 §三 旧仓库文档的字段表）+ `flag` 头
+- `Run/getTimestampV278` 的「认证信息不全」：可能要求 `school_id` 非 0 / 学校认证
+- OSS 直传：`report/getOssSts` 的 `callback` 指向 `WpIndex/ossCallback`；轨迹上传后的 `record_file` 才可交给 `stopRunV278`
+
+### 复现
+
+```bash
+export LEPAO_UID=... LEPAO_TOKEN=...            # 最新 token（~/.lepao/token.json 或环境变量）
+python3 client/apk_client.py --local json Run2/beforeRunV260
+python3 client/apk_client.py --local json report/getOssSts
+python3 client/apk_client.py --local form WpIndex/getOssSts
+python3 client/apk_client.py --local form Run/recordDetailV270 '{"record_id":"..."}'
+```

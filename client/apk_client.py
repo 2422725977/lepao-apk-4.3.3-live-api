@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""步道乐跑 Android 4.3.3 真机协议客户端（实测于 2026-12-22）
+"""步道乐跑 Android 4.3.3 协议客户端（真机实测于 2026-12-22/23）
 
-和「小程序协议」的区别（实测）：
-  * 请求体是**明文** form（ostype=1、version=233、version_name=4.3.3），
-    不是 data=<AES密文>；签名 sign 算法相同：md5(sorted(k+v) 拼接 + SIGN_KEY)
-  * 响应体 data 仍是 base64(AES-128-CBC/PKCS7)，用同一组 AES_KEY/AES_IV 解开
-  * 少数接口（Login/RefreshToken、Run2/beforeRunV260、report/getOssSts）的请求体是
-    `key=<base64密文>`，密文算法未解出 → 本客户端无法伪造这三个请求，只能读取抓包响应
+4.3.3 的 App 同时使用两套请求协议，走哪个由接口决定：
 
-出口约束（实测）：
-  * 同一 token 从非手机出口直连 → status 101/102（账号已在其他手机登录/登录信息失效）
-  * 手机 curl（adb shell，同出口 IP）→ status 1，data 正常解密
-  * 同一 (timestamp, nonce, sign) 重放 → status 0 非法请求2，必须每次重新签
+  A. 新协议 JSON-AES（key= 密文）：Run2/beforeRunV260、report/getOssSts、Login/RefreshToken
+       - 参数是 JSON（键按字典序，Android org.json 风格，斜杠转义为 \\/）
+       - AES-128-CBC/PKCS5Padding，key/iv 是 App 内存里的两段 16 字符常量（非小程序那组）
+       - body: key=<urlencode(base64(密文))>
+       - sign = md5( SALT + "".join(k+v for k in sorted(params) if k not in ("mobileDeviceId","sign")) )
+         SALT 是 App 内存里一段 16 字符常量；mobileDeviceId 在 JSON 里但**不参与签名**；lpm7 可选
+       - 响应 data 仍是小程序那组 AES_KEY/AES_IV 的 base64(AES-128-CBC/PKCS7)
+
+  B. 旧协议 明文 form（wx 风格）：User/User、Run/getTimestampV278、WpIndex/getOssSts、Run/setRunZone …
+       - 参数是明文 form（ostype=1、version=233、version_name=4.3.3）
+       - sign = md5(sorted(k+v) 拼接 + SIGN_KEY)（与小程序同一把）
+       - 响应 data 同上
 
 用法：
-  export LEPAO_UID=... LEPAO_TOKEN=...          # 或 ~/.lepao/token.json
-  python3 apk_client.py User/User
-  python3 apk_client.py Message/unreadMessageNumV220
-  python3 apk_client.py --local User/User       # 本机直连（多半 101/102）
+  export LEPAO_UID=... LEPAO_TOKEN=...                     # 或 ~/.lepao/token.json
+  export LEPAO_JSON_AES_KEY=... LEPAO_JSON_AES_IV=... LEPAO_JSON_SALT=...
+  export LEPAO_AES_KEY=... LEPAO_AES_IV=... LEPAO_SIGN_KEY=...   # 响应解密 + 旧协议签名
+  python3 apk_client.py json Run2/beforeRunV260
+  python3 apk_client.py form User/User
+  python3 apk_client.py form Run/recordDetailV270 '{"record_id":"123"}'
+  python3 apk_client.py --local json report/getOssSts
 """
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
 import http.client
 import json
@@ -34,12 +41,15 @@ import time
 import urllib.parse
 
 from Crypto.Cipher import AES
-from Crypto.Util.Padding import unpad
+from Crypto.Util.Padding import pad, unpad
 
-# ── 密钥：环境变量优先，缺省用占位符（发布版已脱敏）──
+# ── 密钥：环境变量优先；发布版占位符已脱敏 ──
 AES_KEY = os.environ.get("LEPAO_AES_KEY", "Wet2C8d34f62ndi3").encode()
 AES_IV = os.environ.get("LEPAO_AES_IV", "K6iv85jBD8jgf32D").encode()
 SIGN_KEY = os.environ.get("LEPAO_SIGN_KEY", "rDJiNB9j7vD2")
+JSON_AES_KEY = os.environ.get("LEPAO_JSON_AES_KEY", "goMEzJ1pDpncNHb9").encode()
+JSON_AES_IV = os.environ.get("LEPAO_JSON_AES_IV", "ZUrAS2lUidjyY2gK").encode()
+JSON_SALT = os.environ.get("LEPAO_JSON_SALT", "eFoqdHOdDy6ViJ0i")
 
 HOST = "api2.lptiyu.com"
 UA = "Dalvik/2.1.0 (Linux; U; Android 12; LM-G820N Build/SKQ1.211103.001)"
@@ -73,9 +83,7 @@ def load_identity() -> tuple[str, str, str]:
     return uid, token, device
 
 
-def build_form(extra: dict | None = None, uid: str | None = None, token: str | None = None,
-               device: str = DEFAULT_DEVICE, school_id: str = "0") -> str:
-    """按真机顺序构造明文 form + sign。"""
+def _base_params(extra, uid, token, device, school_id) -> dict:
     u, t, _ = load_identity() if (uid is None or token is None) else (uid, token, device)
     p = {
         "version": "233", "version_name": "4.3.3",
@@ -85,6 +93,26 @@ def build_form(extra: dict | None = None, uid: str | None = None, token: str | N
     }
     if extra:
         p.update({k: str(v) for k, v in extra.items()})
+    return p
+
+
+# ── 协议 A：新协议 JSON-AES（key= 密文）────────────────────────────
+def build_key_body(extra: dict | None = None, uid: str | None = None, token: str | None = None,
+                   device: str = DEFAULT_DEVICE, school_id: str = "0", lpm7: str | None = None) -> str:
+    p = _base_params(extra, uid, token, device, school_id)
+    if lpm7:
+        p["lpm7"] = lpm7
+    concat = "".join(f"{k}{p[k]}" for k in sorted(p) if k not in ("mobileDeviceId", "sign"))
+    p["sign"] = hashlib.md5((JSON_SALT + concat).encode()).hexdigest()
+    js = json.dumps(p, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ct = AES.new(JSON_AES_KEY, AES.MODE_CBC, JSON_AES_IV).encrypt(pad(js, 16))
+    return "key=" + urllib.parse.quote(base64.b64encode(ct).decode(), safe="")
+
+
+# ── 协议 B：旧协议 明文 form + md5(concat+SIGN_KEY) ────────────────
+def build_form(extra: dict | None = None, uid: str | None = None, token: str | None = None,
+               device: str = DEFAULT_DEVICE, school_id: str = "0") -> str:
+    p = _base_params(extra, uid, token, device, school_id)
     concat = "".join(f"{k}{p[k]}" for k in sorted(p))
     p["sign"] = hashlib.md5((concat + SIGN_KEY).encode()).hexdigest()
     return urllib.parse.urlencode(p)
@@ -105,20 +133,32 @@ def parse_response(text: str) -> dict:
     return out
 
 
-# ── 方式一：手机 curl（同出口，可用）────────────────────────────────
-def phone_call(path: str, extra: dict | None = None, **kw) -> dict:
-    """通过 adb shell + 手机自带 curl 发请求，出口 IP 与 App 相同。
+def _norm(path: str) -> str:
+    return path if path.startswith("/v3/api.php/") else "/v3/api.php/" + path.lstrip("/")
 
-    path 形如 'User/User'（不含 /v3/api.php/），也接受完整 '/v3/api.php/...'
+
+def _parse_http(status: int, raw: bytes) -> dict:
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    text = raw.decode("utf-8", "replace")
+    try:
+        return parse_response(text)
+    except Exception:
+        return {"status": None, "http": status, "info": "non-json response", "data": text[:300]}
+
+
+# ── 方式一：手机 curl（出口 IP 与 App 相同）──────────────────────────
+def phone_call(path: str, extra: dict | None = None, proto: str = "form", **kw) -> dict:
+    """通过 adb shell + 手机自带 curl 发请求。
+
+    path 形如 'User/User'，proto='form' 走旧协议，proto='json' 走 key= 新协议。
     """
-    if not path.startswith("/v3/api.php/"):
-        path = "/v3/api.php/" + path.lstrip("/")
-    body = build_form(extra, **kw)
+    body = build_key_body(extra, **kw) if proto == "json" else build_form(extra, **kw)
     cmd = (
         "curl -s -m 25 -X POST 'https://%s%s' "
         "-H 'Content-Type: application/x-www-form-urlencoded;charset=UTF-8' "
-        "-H 'User-Agent: %s' -H 'Accept-Encoding: gzip' --data-raw '%s'"
-        % (HOST, path, UA, body)
+        "-H 'User-Agent: %s' -H 'Accept-Encoding: gzip' --compressed --data-raw '%s'"
+        % (HOST, _norm(path), UA, body)
     )
     tmp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_cmd.sh")
     open(tmp, "w").write(cmd)
@@ -131,14 +171,12 @@ def phone_call(path: str, extra: dict | None = None, **kw) -> dict:
         return {"status": None, "info": "non-json response", "data": text[:300]}
 
 
-# ── 方式二：本机直连（仅当出口 IP 与登录时一致才有用）───────────────
-def local_call(path: str, extra: dict | None = None, host: str = HOST, **kw) -> dict:
-    if not path.startswith("/v3/api.php/"):
-        path = "/v3/api.php/" + path.lstrip("/")
-    body = build_form(extra, **kw).encode()
-    conn = http.client.HTTPSConnection(host, 443, timeout=15)
+# ── 方式二：本机直连 ────────────────────────────────────────────────
+def local_call(path: str, extra: dict | None = None, proto: str = "form", host: str = HOST, **kw) -> dict:
+    body = (build_key_body(extra, **kw) if proto == "json" else build_form(extra, **kw)).encode()
+    conn = http.client.HTTPSConnection(host, 443, timeout=20)
     # 注意：不要手动再写 Host 头（http.client 会自动加，重复 Host → 400）
-    conn.putrequest("POST", path, skip_accept_encoding=True)
+    conn.putrequest("POST", _norm(path), skip_accept_encoding=True)
     conn.putheader("Connection", "close")
     conn.putheader("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8")
     conn.putheader("Content-Length", str(len(body)))
@@ -147,14 +185,7 @@ def local_call(path: str, extra: dict | None = None, host: str = HOST, **kw) -> 
     conn.endheaders(body)
     r = conn.getresponse()
     raw = r.read()
-    if r.getheader("content-encoding") == "gzip":
-        import gzip
-        raw = gzip.decompress(raw)
-    text = raw.decode("utf-8", "replace")
-    try:
-        return parse_response(text)
-    except Exception:
-        return {"status": r.status, "info": "non-json response", "data": text[:300]}
+    return _parse_http(r.status, raw)
 
 
 if __name__ == "__main__":
@@ -162,9 +193,11 @@ if __name__ == "__main__":
     local = False
     if args and args[0] == "--local":
         local, args = True, args[1:]
-    if not args:
+    if len(args) < 2:
         print(__doc__)
         raise SystemExit(1)
+    proto, path = args[0], args[1]
+    extra = json.loads(args[2]) if len(args) > 2 else None
     fn = local_call if local else phone_call
-    res = fn(args[0])
+    res = fn(path, extra, proto=proto)
     print(json.dumps(res, ensure_ascii=False, indent=1)[:4000])

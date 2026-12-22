@@ -39,9 +39,22 @@ user_rank {rank "1", rank_name "乐跑小萌新1星", rank_icon https://data.lpt
 | `Run/getRank` | 有响应（gzip） | 接受明文，需 `--compressed` |
 | `WpLogin/getSchoolInfo` | status 0 `参数错误` | 接受明文，缺参数 |
 | `UserAccount/getQRCodeInfo` | status 1 | `{uid, auth_status:0, student_num, name, nickname, avatar, qrcode_info: base64(32B)}` — 扫码登录用的二维码 token |
-| `Run2/beforeRunV260` | status 0 `非法请求` | 明文不可用，必须 `key=` 密文 |
-| `report/getOssSts` | status 0 `非法请求` | 同上 |
+| `Run2/beforeRunV260` | 明文 → `非法请求`；**新协议 `key=` → status 1** | 必须走 JSON-AES 新协议（见 05） |
+| `report/getOssSts` | 明文 → `非法请求`；**新协议 `key=` → status 1** | 同上 |
+| `WpIndex/getOssSts` | status 1 | 旧协议可用，返回 STS 三件套（与 `report/getOssSts` 同构） |
+| `Run/setRunZone` / `Run/stopRunV278` / `Run/recordDetailV270` / `Run/runScore` / `Run/getTimestampV278` | 旧协议可达，缺业务参数 | 见 03 §四 探测表 |
 
 ## 静态清单
 
 `data/endpoints.csv` 是从 4.3.1 样本字符串表恢复的完整接口表（约 300+ 条，含跑步面 34 条），与 4.3.3 真机抓到的接口名一致（`Run2/beforeRunV260`、`report/getOssSts`、`Login/RefreshToken` 等都在）。
+
+## 2026-12-23 新增：`key=` 新协议接口（可直调）
+
+| 接口 | 协议 | 实测 |
+|---|---|---|
+| `Run2/beforeRunV260` | 新协议 JSON-AES（`key=`） | status 1，data 解密后 1981 字符 JSON |
+| `report/getOssSts` | 新协议 JSON-AES（`key=`） | status 1，STS 三件套 |
+| `Login/RefreshToken` | 新协议 JSON-AES（`key=`） | App 抓包正常调用（轮换 token） |
+| `WpIndex/getOssSts` | 旧协议 form | status 1，STS 三件套 |
+
+空参探测结果与更多接口见 [`data/probe_results.json`](../data/probe_results.json)、[03](03-run-flow.md) §四。

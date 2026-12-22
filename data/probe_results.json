@@ -1,0 +1,49 @@
+{
+  "probed_at": "2026-12-23T00:35:00+08:00",
+  "method": "本机直连 api2.lptiyu.com，旧协议明文 form（空业务参数），已登录账号 uid/token（当时最新）",
+  "note": "status/info 为服务端原样返回；HTTP 404 表示 4.3.1 字符串表里有但 4.3.3 服务端无此路由；空业务参数只用于探测路由与参数提示，不代表完整调用",
+  "form_protocol": [
+    {"path": "Run/setRunZone", "http": 200, "status": 0, "info": "跑区不存在"},
+    {"path": "Run/stopRunV278", "http": 200, "status": 0, "info": "非法请求"},
+    {"path": "Run/recordDetailV270", "http": 200, "status": 0, "info": "记录id不能为空"},
+    {"path": "Run/runScore", "http": 200, "status": 0, "info": "学生信息不存在或尚未通过认证"},
+    {"path": "Run/getTotalRank", "http": 200, "status": 0, "info": "参数错误"},
+    {"path": "Run/setRunLocationRecord", "http": 200, "status": 0, "info": "非法请求"},
+    {"path": "Run/stopFreeRunV220", "http": 200, "status": 100, "info": "好像出了点问题，请稍后重试~"},
+    {"path": "Run/addRunComplain", "http": 200, "status": 0, "info": "参数错误"},
+    {"path": "Run/getDeepknowInfo", "http": 200, "status": 0, "info": "参数错误"},
+    {"path": "Run/getGeeInfo", "http": 200, "status": 0, "info": "参数错误"},
+    {"path": "Run/getTimestampV278", "http": 200, "status": 100, "info": "认证信息不全"},
+    {"path": "Run2/getStudentVenaPoint", "http": 200, "status": 100, "info": "好像出了点问题，请稍后重试~"},
+    {"path": "Run2/getVenaPointInfo", "http": 200, "status": 100, "info": "好像出了点问题，请稍后重试~"},
+    {"path": "Run2/checkUserDeviceV278", "http": 200, "status": 100, "info": "上传数据失败"},
+    {"path": "Run2/getDeviceCheckInfo", "http": 200, "status": 100, "info": "上传数据失败"},
+    {"path": "Run2/getCaptureStatus", "http": 200, "status": 0, "info": "参数异常"},
+    {"path": "Run2/gyroscope", "http": 200, "status": 0, "info": "非法请求"},
+    {"path": "Run2/allRecordList", "http": 200, "status": 100, "info": "好像出了点问题，请稍后重试~"},
+    {"path": "Report/getOssSign", "http": 200, "status": 0, "info": "非法请求"},
+    {"path": "WpIndex/getOssSts", "http": 200, "status": 1, "info": "", "data_keys": ["SecurityToken", "AccessKeyId", "AccessKeySecret", "Expiration", "bucket", "callback"], "note": "旧协议 form 可用，返回 STS 三件套（值已脱敏）"},
+    {"path": "User/myZone", "http": 200, "status": 100, "info": "被访问用户id不能为空"},
+    {"path": "WpLogin/getSchoolInfo", "http": 200, "status": 0, "info": "参数错误"}
+  ],
+  "not_found_404": [
+    "Run/getRank",
+    "Run/uploadRunRecord",
+    "Run2/checkSlipCode",
+    "Running/applyFreeRun",
+    "Signin/getSinginListV278",
+    "Rule/newRunning",
+    "Run2/getTimestampV278"
+  ],
+  "new_protocol_key_aes": [
+    {"path": "Run2/beforeRunV260", "status": 1, "note": "data 解密后 1981 字符 JSON（自由跑配置）", "params": "无额外业务字段"},
+    {"path": "report/getOssSts", "status": 1, "note": "STS 三件套 + bucket=lptiyu-data + callback", "params": "无额外业务字段"},
+    {"path": "Login/RefreshToken", "status": 1, "note": "App 抓包正常调用；请求多 access_token、refresh_token 两字段", "params": "access_token, refresh_token"}
+  ],
+  "sign_experiments": [
+    {"desc": "新协议 sign = md5(SALT + concat 排除 mobileDeviceId 与 sign)", "result": "success（beforeRunV260 返回 data）"},
+    {"desc": "sign 拼接包含 mobileDeviceId", "result": "status 0 非法请求"},
+    {"desc": "省略 lpm7 字段", "result": "success"},
+    {"desc": "新协议调旧协议接口 User/User", "result": "status 0 参数错误"}
+  ]
+}

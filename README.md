@@ -14,7 +14,9 @@
 | [`docs/03-run-flow.md`](docs/03-run-flow.md) | 跑步链路、`beforeRunV260` / `getOssSts` 实测响应、2026-12-23 接口探测表、仍缺的参数 |
 | [`docs/04-login-and-token.md`](docs/04-login-and-token.md) | QQ/微信登录、MMKV token、token 轮换、出口 IP 绑定、扫码线索 |
 | [`docs/05-key-encryption.md`](docs/05-key-encryption.md) | **`key=` 密文已解出**：AES-128-CBC 静态 key/iv、salt 签名公式、内存快照取法、验证矩阵 |
+| [`docs/06-qr-login.md`](docs/06-qr-login.md) | **扫码登录电脑后台（lerun.lptiyu.com）链路已打通**：createCode → `SchoolAdmin/loginAdmin(ticket)` → checkCode；本机 `--confirm` 免手机扫；实测普通账号被拒「你不是管理员」 |
 | [`client/apk_client.py`](client/apk_client.py) | 可运行客户端：双协议（`json` / `form`）+ 签名 + 响应解密，支持 `--local` 直连与 `adb shell curl` |
+| [`client/qr_login.py`](client/qr_login.py) | 电脑后台扫码登录：起票 / 渲染二维码 / `--confirm` 本机确认 / 轮询 checkCode / 保存后台会话 |
 | [`data/live_capture.json`](data/live_capture.json) | 抓包请求参数键 + 解密响应（已脱敏） |
 | [`data/probe_results.json`](data/probe_results.json) | 2026-12-23 跑步面接口空参探测结果（status/info/404） |
 | [`data/endpoints.csv`](data/endpoints.csv) | 4.3.1 字符串表恢复的完整接口表（347 行） |
@@ -39,9 +41,21 @@ python3 client/apk_client.py --local form Run/recordDetailV270 '{"record_id":"12
 - 默认 `phone_call` 走 `adb shell curl`；`--local` 本机直连（实测新协议本机可直连成功，旧协议部分接口绑出口）。
 - token 会被 App 的 `Login/RefreshToken` 轮换，旧 token 立即 `101/102`，必须用**最新一次**抓包/MMKV 里的 token。
 
+## 扫码登录（电脑后台 lerun.lptiyu.com）
+
+```bash
+python3 client/qr_login.py --out qr.png --poll            # 起票+出二维码，等手机 App 扫
+python3 client/qr_login.py --out qr.png --poll --confirm  # 不用手机：本机 apk_client 直接调 loginAdmin 绑票
+```
+
+- 三步：`createCode`（返回 32 位 hex，即二维码内容）→ 已登录账号调 `/v3/api.php/SchoolAdmin/loginAdmin`（旧协议 form，额外字段 `ticket=<code>`，`mobileDeviceId` 必须与 token 绑定设备一致，否则 101）→ `checkCode {code, schoolID}` 轮询（`4` 等待 / `1` 成功发后台会话 cookie / `0` 失败）。
+- 实测（2026-12-23 00:58，账号 `殇.` uid 22136346）：`loginAdmin` → `{"status":1}`，`checkCode` → `{"code":0,"msg":"你不是管理员"}`。电脑后台只放行**学校管理员**，普通学生账号走不通。
+- 乐跑 App 的「二维码登录」就是登录这个电脑管理后台（`QrLoginActivity` 标题「扫码登录电脑后台」）；**微信/QQ 扫码授权登录乐跑账号本身没有服务端接口**（App 微信/QQ 登录是各自 SDK 授权后绑定 openid）。详见 [`docs/06-qr-login.md`](docs/06-qr-login.md)。
+
 ## 一句话结论
 
 - **两套协议都通了**：旧协议 `md5(sorted k+v + SIGN_KEY)` 明文 form；新协议 `key=base64(AES-128-CBC(JSON))` + `sign=md5(SALT + 排序拼接排除 mobileDeviceId/sign)`（详见 05）。
 - **能直调（新协议）**：`Run2/beforeRunV260`、`report/getOssSts`、`Login/RefreshToken`（抓包确认）。
 - **能直调（旧协议）**：`User/User`、`WpIndex/getOssSts`、`Message/…`、`Run/getTimestampV278`、`Run/setRunZone`、`Run/recordDetailV270` 等（多数需业务参数，空参提示见 03 §四）。
 - **仍待抓**：`Run/setRunZone` 的 zone 键名、`Run/stopRunV278` 的完整业务体与 `flag` 头、`Run/getTimestampV278` 的「认证信息不全」原因 —— 需要 App 里点一次「开始乐跑」抓 2→4→8 的明文参数。
+- **扫码登录**：电脑后台链路三步全部跑通（见 06），卡在账号不是学校管理员（`checkCode` 回「你不是管理员」）；微信/QQ 无扫码授权登录乐跑账号的服务端接口。

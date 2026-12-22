@@ -1,0 +1,836 @@
+{
+ "report/getOssSts": {
+  "request": {
+   "format": "key=<AES密文,URL编码base64,带换行>",
+   "ciphertext_b64_len": 608,
+   "decrypted": false
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "SecurityToken": "<redacted len=612>",
+    "AccessKeyId": "STS.jpsBUNM36tptmpCptZQAkGLBg",
+    "AccessKeySecret": "<redacted len=44>",
+    "Expiration": "2026-12-22T16:00:00Z",
+    "bucket": "lptiyu-data",
+    "callback": "eyJjYWxsYmFja1VybCI6Imh0dHBzOlwvXC9hcGkyLmxwdGl5dS5jb21cL3YzXC9hcGkucGhwXC9XcEluZGV4XC9vc3NDYWxsYmFjayIsImNhbGxiYWNrQm9keSI6ImJ1Y2tldD0ke2J1Y2tldH0mb2JqZWN0PSR7b2JqZWN0fSZldGFnPSR7ZXRhZ30mc2l6ZT0ke3NpemV9Jm1pbWVUeXBlPSR7bWltZVR5cGV9JmltYWdlSW5mby5oZWlnaHQ9JHtpbWFnZUluZm8uaGVpZ2h0fSZpbWFnZUluZm8ud2lkdGg9JHtpbWFnZUluZm8ud2lkdGh9JmltYWdlSW5mby5mb3JtYXQ9JHtpbWFnZUluZm8uZm9ybWF0fSIsImNhbGxiYWNrQm9keVR5cGUiOiJhcHBsaWNhdGlvblwveC13d3ctZm9ybS11cmxlbmNvZGVkIn0="
+   }
+  }
+ },
+ "System/getIp": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "school_id",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "type",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "ip": "https://api2.lptiyu.com",
+    "is_hide_login": 0
+   }
+  }
+ },
+ "Login/RefreshToken": {
+  "request": {
+   "format": "key=<AES密文,URL编码base64,带换行>",
+   "ciphertext_b64_len": 738,
+   "decrypted": false
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "uid": "<redacted len=8>",
+    "access_token": "<redacted len=32>",
+    "refresh_token": "<redacted len=32>",
+    "refresh_expire": 1800631701
+   }
+  }
+ },
+ "Advertise/getAllSchoolAdvertise": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "school_id",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": null,
+   "data": []
+  }
+ },
+ "Discover/getUnreadMessageNumV330": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "school_id",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "is_red": 0
+   }
+  }
+ },
+ "Message/unreadMessageNumV220": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "school_id",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "unreadDiscoverNum": 0,
+    "unreadMessageNum": "0",
+    "wp_notice": 0
+   }
+  }
+ },
+ "Run2/beforeRunV260": {
+  "request": {
+   "format": "key=<AES密文,URL编码base64,带换行>",
+   "ciphertext_b64_len": 608,
+   "decrypted": false
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "authStatus": 0,
+    "tips": "认证学校信息，开启校园阳光跑步，点我去认证",
+    "ruleUrl": "",
+    "cover": "",
+    "school_id": 0,
+    "school_name": "乐跑",
+    "run_zone_name": "自由跑",
+    "total_num": 0,
+    "total_distance": 0,
+    "run_tips": [
+     "请在校园内跑步，注意安全并确保身体状态适宜，以下情况不建议开展运动：",
+     "1、身体疲乏、四肢无力、头晕、贫血",
+     "2、高血压、心脏病或其他慢性疾病",
+     "3、其它身体异常或天气恶劣等情况",
+     "4、跑步结束后，后续将经过防作弊系统检测，若有模拟器和代步等行为，则取消成绩"
+    ],
+    "ios_gps_level": 0,
+    "ios_gps_max_distance": 20,
+    "ios_gps_start_precision": 1000,
+    "ios_gps_process_precision": 100,
+    "ios_gps_log_precision": 200,
+    "android_gps_level": 0,
+    "android_gps_max_distance": 30,
+    "android_gps_start_precision": 30,
+    "android_gps_process_precision": 100,
+    "android_gps_log_precision": 100,
+    "stepLength": 0.5,
+    "cache_time": 600,
+    "weekData": {
+     "total": "0",
+     "list": [
+      {
+       "date": "一",
+       "distance": "0"
+      },
+      {
+       "date": "二",
+       "distance": "0"
+      },
+      {
+       "date": "三",
+       "distance": "0"
+      },
+      {
+       "date": "四",
+       "distance": "0"
+      },
+      {
+       "date": "五",
+       "distance": "0"
+      },
+      {
+       "date": "六",
+       "distance": "0"
+      },
+      {
+       "date": "日",
+       "distance": "0"
+      }
+     ]
+    },
+    "user_rank_name": "乐跑小萌新1星",
+    "running_standards_h5": "https://api2.lptiyu.com/bdlp_h5_fitness_test/view/rule/index.html",
+    "gyp_banner": "",
+    "gyp_url": "",
+    "auth_num": 45160941,
+    "school_auth_num": 0,
+    "run_check": "",
+    "android_cheats": [],
+    "snt_popup_enabled": 0,
+    "need_network": 1,
+    "is_location_white_list": 0,
+    "gaode_map_type": 2,
+    "run_face_verify_config": {}
+   }
+  }
+ },
+ "system/update": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "school_id",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "max_version": "233",
+    "min_version": "230",
+    "versionCode": "230",
+    "versionNumber": "4.3.3",
+    "versionName": "1、修复若干 bug\n2、请尽快升级最新版本，旧版本后续将不可用",
+    "url": "http://data.lptiyu.com/APK/budao_v4.3.3.apk",
+    "versionSize": "127"
+   }
+  }
+ },
+ "User/User": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "school_id",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "name": "<redacted len=2>",
+    "phone": "<redacted len=0>",
+    "type": "2",
+    "birthday": "",
+    "sex": "",
+    "high": "",
+    "weight": "",
+    "address": "",
+    "num": "0",
+    "finish_num": "0",
+    "money": "0",
+    "points": "20",
+    "task_count": "0",
+    "signature": "",
+    "student_status": "0",
+    "school_name": "",
+    "role": "0",
+    "student_num": "",
+    "run_record_num": "0",
+    "img": "",
+    "level": "0",
+    "experience": "0",
+    "experiencelast": "1",
+    "teacherAuthority": [],
+    "pointManage": "0",
+    "appAdmin": "0",
+    "appAdminV273": [],
+    "schoolAppAdmin": [],
+    "bootImg": "",
+    "bootLogo": "",
+    "user_rank": {
+     "rank": "1",
+     "rank_name": "乐跑小萌新1星",
+     "rank_icon": "https://data.lptiyu.com/Public/Upload/pic/user/rank/my_small/reward1_wd.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+     "rank_icon_new": "https://data.lptiyu.com/Public/Upload/pic/user/rank1/my_small/reward1_wd.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+    },
+    "run_days": "1",
+    "log_num": "0",
+    "lingqi_map": {},
+    "new_fans_num": "0",
+    "cheat_type": [
+     {
+      "type": 1,
+      "reason": "骑行工具"
+     },
+     {
+      "type": 2,
+      "reason": "代跑"
+     },
+     {
+      "type": 3,
+      "reason": "软件作弊"
+     },
+     {
+      "type": 4,
+      "reason": "其他"
+     }
+    ],
+    "is_san": 1,
+    "my_rank": "999",
+    "show_childuser": 0
+   }
+  }
+ },
+ "Statuses/hotV300": {
+  "request": {
+   "format": "plain form + sign=md5(sorted(k+v)+SIGN_KEY)",
+   "params": [
+    "version",
+    "version_name",
+    "mobileModel",
+    "mobileDeviceId",
+    "mobileOsVersion",
+    "ostype",
+    "school_id",
+    "uid",
+    "token",
+    "timestamp",
+    "nonce",
+    "page",
+    "last_statuses_id",
+    "sign"
+   ]
+  },
+  "response": {
+   "status": 1,
+   "info": "",
+   "is_encrypt": 1,
+   "data": {
+    "banners": [
+     {
+      "title": "【积分限时兑换】期末冲刺跑！运动手表积分兑换限时立减",
+      "cover": "https://data.lptiyu.com/Public/Upload/pic/cropper/2026-12-19/6b262dbaa94e9.jpg?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "jump_type": 3,
+      "applet_id": "2849",
+      "category": "资讯文章",
+      "url": "https://api2.lptiyu.com/v3/index.php/Article/detail/articleId/2849",
+      "share_url": "https://api2.lptiyu.com/v3/index.php/Article/shareArticle/articleId/2849",
+      "isVerifyUrl": "1",
+      "isShowComment": "0",
+      "border": "1"
+     },
+     {
+      "title": "【赛事活动】2026年“冬季健康跑挑战赛”报名啦！在校大学生看过来，年度收官赛千万别错过！",
+      "cover": "https://data.lptiyu.com/Public/Upload/pic/cropper/2026-12-07/6b1615bdb844d.jpg?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "jump_type": 3,
+      "applet_id": "2843",
+      "category": "资讯文章",
+      "url": "https://api2.lptiyu.com/v3/index.php/Article/detail/articleId/2843",
+      "share_url": "https://api2.lptiyu.com/v3/index.php/Article/shareArticle/articleId/2843",
+      "isVerifyUrl": "1",
+      "isShowComment": "0",
+      "border": "2"
+     },
+     {
+      "title": "",
+      "cover": "https://data.lptiyu.com/Public/Upload/pic/cropper/2025-05-27/68352f901c67d.jpg?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "jump_type": 2,
+      "applet_id": "gh_78e501799c4c",
+      "category": "赛事活动",
+      "url": "pages/common/blank-page/index?weappSharePath=pages%2Fhome%2Ffeature%2Findex%3Falias%3DY4lPpKTEqL%26kdt_id%3D92919239",
+      "share_url": "pages/common/blank-page/index?weappSharePath=pages%2Fhome%2Ffeature%2Findex%3Falias%3DY4lPpKTEqL%26kdt_id%3D92919239",
+      "isVerifyUrl": "0",
+      "isShowComment": "0",
+      "border": "4"
+     },
+     {
+      "title": "",
+      "cover": "https://data.lptiyu.com/Public/Upload/pic/cropper/2026-09-14/6aa7588c67d4d.jpg?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "jump_type": 2,
+      "applet_id": "gh_78e501799c4c",
+      "category": "资讯文章",
+      "url": "pages/common/blank-page/index?weappSharePath=pages%2Fhome%2Ffeature%2Findex%3Falias%3DAacHGA658M%26kdt_id%3D92919239",
+      "share_url": "pages/common/blank-page/index?weappSharePath=pages%2Fhome%2Ffeature%2Findex%3Falias%3DAacHGA658M%26kdt_id%3D92919239",
+      "isVerifyUrl": "0",
+      "isShowComment": "0",
+      "border": "5"
+     }
+    ],
+    "hot_topic_list": [
+     {
+      "topic_name": "校园随手拍",
+      "topic_id": "21",
+      "topic_statuses_num": "20296",
+      "topic_pic_small": "https://data.lptiyu.com/Public/Upload/pic/topic/2026-12-06/6b1435ee9d598.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+     },
+     {
+      "topic_name": "奔跑吧~青春",
+      "topic_id": "13",
+      "topic_statuses_num": "15268",
+      "topic_pic_small": "https://data.lptiyu.com/Public/Upload/pic/topic/2026-12-06/6b14364b19a24.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+     },
+     {
+      "topic_name": "晒手机中的照片",
+      "topic_id": "28",
+      "topic_statuses_num": "9449",
+      "topic_pic_small": "https://data.lptiyu.com/Public/Upload/pic/topic/2026-12-06/6b1435cc1e7aa.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+     },
+     {
+      "topic_name": "晒晒你的乐跑排名",
+      "topic_id": "22",
+      "topic_statuses_num": "4199",
+      "topic_pic_small": "https://data.lptiyu.com/Public/Upload/pic/topic/2026-12-06/6b1435e8d19d9.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+     },
+     {
+      "topic_name": "减肥记",
+      "topic_id": "16",
+      "topic_statuses_num": "4089",
+      "topic_pic_small": "https://data.lptiyu.com/Public/Upload/pic/topic/2026-12-06/6b14360533002.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+     },
+     {
+      "topic_name": "原来大学是这样的",
+      "topic_id": "1",
+      "topic_statuses_num": "3602",
+      "topic_pic_small": "https://data.lptiyu.com/Public/Upload/pic/topic/2026-12-06/6b14369681114.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3"
+     }
+    ],
+    "statusesList": [
+     {
+      "id": "1888779",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "山西大学",
+      "content": "早上跑步遇到雪了\n一出门才发现下雪了\n小雪花落在我衣袖上，我看见雪花的形状了，好美呀ヽ(✿ﾟ▽ﾟ)ノ",
+      "laudNum": "473",
+      "commentNum": "26",
+      "time": "12-16 06:33",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/584/a08d8c41-9787-46d6-b9fc-91d1ff74c274.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/584/a08d8c41-9787-46d6-b9fc-91d1ff74c274.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/375/a184dda5-04c0-45f0-a011-a3ab4a751fb9.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/375/a184dda5-04c0-45f0-a011-a3ab4a751fb9.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/742/5ab503c8-a9de-427d-8225-4735ba76a27d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/742/5ab503c8-a9de-427d-8225-4735ba76a27d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/439/80defc26-dfef-4f76-89ed-1464330aef3f.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/439/80defc26-dfef-4f76-89ed-1464330aef3f.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=4>",
+      "avatar": "",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1888807",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "文华学院",
+      "content": "天冷了，记得多加衣服…",
+      "laudNum": "225",
+      "commentNum": "10",
+      "time": "12-16 17:33",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/450/4d74e748-3a6d-4217-adf6-9df71243a2e3.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/450/4d74e748-3a6d-4217-adf6-9df71243a2e3.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/525/b5bba80b-5f04-4095-af1a-970d43b1baa0.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/525/b5bba80b-5f04-4095-af1a-970d43b1baa0.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {
+       "topic_id": "28",
+       "topic_name": "#晒手机中的照片#"
+      },
+      "nickname": "<redacted len=12>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2026-11-05/149/a3d27021-2e62-49e4-95b1-527077a1df0b.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1888809",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "平顶山学院",
+      "content": "二十岁人生第一次坐飞机",
+      "laudNum": "199",
+      "commentNum": "16",
+      "time": "12-16 17:46",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/730/d63d2aba-3e6b-45a8-9b24-7c64db85d985.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/730/d63d2aba-3e6b-45a8-9b24-7c64db85d985.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=2>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2024-12-07/498/19bebefe-eda3-46fe-bbaf-0439508f2522.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1888780",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "西安工商学院",
+      "content": "凌晨的操场如此寂静",
+      "laudNum": "45",
+      "commentNum": "11",
+      "time": "12-16 06:45",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/706/fff84622-d836-4b59-bc74-46b3ed62d227.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-16/706/fff84622-d836-4b59-bc74-46b3ed62d227.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=5>",
+      "avatar": "",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1887776",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "南昌航空大学",
+      "content": "over!也是跑了两百多公里，从160多斤瘦到130多斤，屏幕前想减肥的彭于晏和刘亦菲，你也可以!",
+      "laudNum": "1641",
+      "commentNum": "177",
+      "time": "12-04 21:24",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-04/98/04ec3d06-b8a6-4d97-a9ac-3f2d83db76f9.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-04/98/04ec3d06-b8a6-4d97-a9ac-3f2d83db76f9.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-04/231/57084977-dff5-4943-a15d-80149fe13538.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-04/231/57084977-dff5-4943-a15d-80149fe13538.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-04/772/1f14b82c-b96b-43f4-afdb-1621218934ad.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-04/772/1f14b82c-b96b-43f4-afdb-1621218934ad.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=2>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2026-10-04/273/df510b7e-28ed-416f-9d77-6e605f3a00ec.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1887188",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "兰州工业学院",
+      "content": "12月份的第一次夜跑，爽翻天。\n珠海VAC刚刚结束，意犹未尽",
+      "laudNum": "269",
+      "commentNum": "68",
+      "time": "12-01 22:10",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/727/059a0a15-6111-4b01-9423-020d0d03c660.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/727/059a0a15-6111-4b01-9423-020d0d03c660.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/567/6859213f-76b4-445a-9d6e-042479d0a91f.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/567/6859213f-76b4-445a-9d6e-042479d0a91f.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/543/e3cd1873-c066-4546-bb00-7f6d175a3c28.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/543/e3cd1873-c066-4546-bb00-7f6d175a3c28.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/74/5336a8ff-5f2e-4153-a698-b953afafd9ca.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/74/5336a8ff-5f2e-4153-a698-b953afafd9ca.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {
+       "statuses_id": "1887188",
+       "pic_id": "91",
+       "slogan_id": "23",
+       "run_days": "22",
+       "running_record_id": "480890",
+       "running_distance": "2.50",
+       "log_num": "40",
+       "running_time": "1199",
+       "running_cal": "155"
+      },
+      "topic": {},
+      "nickname": "<redacted len=5>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2026-11-07/466/553393b4-e9fa-42b8-b671-bf4be77a6eab.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1887181",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "四川商务职业学院",
+      "content": "首马比赛，状态不错",
+      "laudNum": "345",
+      "commentNum": "29",
+      "time": "12-01 21:32",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/634/bd16f36e-8f0c-42a3-af9b-6ce4b892773d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/634/bd16f36e-8f0c-42a3-af9b-6ce4b892773d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/302/33961dd1-54e5-4f27-8a3b-82f91dc17d8d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/302/33961dd1-54e5-4f27-8a3b-82f91dc17d8d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/853/d5e15db0-251e-40b2-9353-ee8086fd7b52.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/853/d5e15db0-251e-40b2-9353-ee8086fd7b52.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=4>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2026-11-10/883/8f4dd870-7ca8-490a-9aee-aba2966c8300.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1887159",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "云南师范大学",
+      "content": "我意识到校园跑是个自由的东西",
+      "laudNum": "1523",
+      "commentNum": "67",
+      "time": "12-01 20:37",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/418/75f82d74-baa5-41bf-87fc-4cb4d22f8a79.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/418/75f82d74-baa5-41bf-87fc-4cb4d22f8a79.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=5>",
+      "avatar": "",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1887155",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "山东医药大学",
+      "content": "从白天到黑天\n从秋天到冬天\n我终于跑完了",
+      "laudNum": "210",
+      "commentNum": "22",
+      "time": "12-01 20:29",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/491/e248bb22-54c3-4dd2-a7b9-595e9ce2ba56.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/491/e248bb22-54c3-4dd2-a7b9-595e9ce2ba56.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/102/ac52992f-bb22-42a0-8ab4-6d20e6caa91d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/102/ac52992f-bb22-42a0-8ab4-6d20e6caa91d.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/441/3afa617d-5edd-496b-be85-34e5f8aebd29.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/441/3afa617d-5edd-496b-be85-34e5f8aebd29.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/274/b670b187-243e-4a91-bc86-355380f61d02.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/274/b670b187-243e-4a91-bc86-355380f61d02.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/831/07eea104-965e-4e02-bf46-86af2e12aae3.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/831/07eea104-965e-4e02-bf46-86af2e12aae3.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       },
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/986/377b91f4-1592-455b-bb37-e7b308ec36e2.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-12-01/986/377b91f4-1592-455b-bb37-e7b308ec36e2.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {},
+      "nickname": "<redacted len=1>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2026-10-11/241/cb65d9a6-81d1-4ab4-bb7f-8ff3fa9fab1b.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     },
+     {
+      "id": "1886147",
+      "uid": "<redacted len=8>",
+      "location": "",
+      "isTop": "",
+      "schoolName": "阳光学院",
+      "content": "可算跑完校园跑啦🤗",
+      "laudNum": "522",
+      "commentNum": "87",
+      "time": "11-27 12:23",
+      "isHot": 0,
+      "pic": [
+       {
+        "picUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-11-27/610/c9fbe0fb-151b-4a13-a425-efddbbef5c52.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+        "thumbPicUrl": "https://data.lptiyu.com/Public/Upload/pic/statuses/2026-11-27/610/c9fbe0fb-151b-4a13-a425-efddbbef5c52.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&x-oss-process=image%2Fresize%2Cm_fill%2Cw_460%2Ch_460%2Climit_0%2Fauto-orient%2C1%2Fquality%2Cq_90&from=3"
+       }
+      ],
+      "videoId": "",
+      "coverUrl": "",
+      "share_info": {},
+      "topic": {
+       "topic_id": "116",
+       "topic_name": "#运动专题知识#"
+      },
+      "nickname": "<redacted len=5>",
+      "avatar": "https://data.lptiyu.com/Public/Upload/pic/user_photo/2026-11-21/817/2e67dd33-1d8c-44f5-a9c4-a540c75f490e.png?Expires=1797956903&OSSAccessKeyId=<redacted>&Signature=<redacted>&from=3",
+      "gender": 0,
+      "relation_type": 0,
+      "isLaud": 0,
+      "isMyStatuses": 0
+     }
+    ]
+   }
+  }
+ }
+}

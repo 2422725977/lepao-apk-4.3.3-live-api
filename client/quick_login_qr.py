@@ -66,6 +66,13 @@ PATH = "/v3/api.php/Login/quickLoginV339"
 UA = "Dalvik/2.1.0 (Linux; U; Android 12; LM-G820N Build/SKQ1.211103.001)"
 TOKEN_OUT = Path.home() / ".lepao" / "token.json"
 
+
+def token_path(account: str | None = None) -> Path:
+    """默认 ~/.lepao/token.json；--account NAME → ~/.lepao/accounts/NAME.json（多账号并存）。"""
+    if account:
+        return Path.home() / ".lepao" / "accounts" / f"{account}.json"
+    return Path.home() / ".lepao" / "token.json"
+
 # 不参与签名的字段（实测：含 mobileDeviceId 会「非法请求」；nick_name/avatar_url 同样排除）
 EXCLUDED_FROM_SIGN = {"mobileDeviceId", "sign", "nick_name", "avatar_url"}
 
@@ -262,7 +269,7 @@ def make_handler(ticket: str, state: dict):
                 state["last"] = saved
                 html = ("<h2 class=ok>✅ 登录成功（" + who + "授权）</h2>"
                         f"<p>账号：<b>{d.get('name','')}</b>（uid {d.get('uid','')}）</p>"
-                        "<p>token 已写入本机 <code>~/.lepao/token.json</code>，可直接用于 apk_client.py / apk433.py。</p>"
+                        f"<p>token 已写入本机 <code>{TOKEN_OUT}</code>，可直接用于 apk_client.py / apk433.py。</p>"
                         "<pre>" + json.dumps(d, ensure_ascii=False, indent=1) + "</pre>")
                 self._html(200, html)
                 return
@@ -291,10 +298,11 @@ def main() -> None:
     ap.add_argument("--public-host", help="二维码/链接里写的主机名（默认自动取局域网 IP）")
     ap.add_argument("--qr", help="把链接二维码保存为 PNG")
     ap.add_argument("--print-link", action="store_true", help="打印链接")
-    ap.add_argument("--out", default=str(TOKEN_OUT))
+    ap.add_argument("--out", default=None, help="token 输出路径（默认 ~/.lepao/token.json）")
+    ap.add_argument("--account", default=None, help="多账号：写入 ~/.lepao/accounts/<NAME>.json")
     args = ap.parse_args()
 
-    TOKEN_OUT = Path(args.out)
+    TOKEN_OUT = Path(args.out) if args.out else token_path(args.account)
 
     ticket = args.ticket
     if not ticket and args.from_capture:
@@ -312,7 +320,13 @@ def main() -> None:
 
     if args.direct:
         params = load_ticket(ticket)
-        outer = call_quick_login(params)
+        for attempt in range(4):
+            outer = call_quick_login(params)
+            if outer.get("info") == "请稍后重试!" and attempt < 3:
+                print(f"[wait] 限频「请稍后重试!」，{15 * (attempt + 1)}s 后重试 …", file=sys.stderr)
+                time.sleep(15 * (attempt + 1))
+                continue
+            break
         print(json.dumps(outer, ensure_ascii=False, indent=1))
         if outer.get("status") == 1 and isinstance(outer.get("data"), dict):
             save_tokens(outer["data"], device=params.get("mobileDeviceId"))

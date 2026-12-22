@@ -114,3 +114,36 @@ python3 client/quick_login_qr.py --ticket-file ticket.txt --print-link --qr qr.p
 - 本机手机微信 App 处于未登录状态，App 里点「微信登录」直接 toast「授权失败」，**没有产生任何微信授权凭证**，因此目前拿不到可用的微信 `accesstoken/openid/nonce/lpm7`。
 - 一旦在手机上微信登录成功、App 微信授权通过，用同样方式抓一次 `quickLoginV339`（或微信登录对应接口）的明文，即可用同一工具生成 `type=3` 票据/二维码，无需改代码。
 - 微信与 QQ 的差异：`accesstoken/openid` 来源不同（微信 OAuth 的 access_token + openid），其余字段（nonce/lpm7/设备信息/签名）结构一致。
+
+## 7. 多账号：一个票据只对应一个账号
+
+- 票据里的 `accesstoken / openid / nonce / lpm7` 全部来自**某一次 QQ 授权**，所以一张二维码只能登出**授权它的那个账号**（实测：殇.，uid 22136346）。别人扫这张码，登录的仍是殇.，不会变成他自己的账号。
+- 要让另一个账号登录：用那个账号走一次 QQ 授权 → 生成属于它的票据/二维码。工具已支持多账号并存：
+  - `--account NAME`：token 写 `~/.lepao/accounts/NAME.json`；票据写 `~/.lepao/tickets/NAME`；捕获明文存 `~/.lepao/captures/NAME_<时间>.json`。
+  - 调用时 `LEPAO_ACCOUNT=NAME python3 apk_client.py --local form User/User`（默认仍读 `~/.lepao/token.json`）。
+- 换账号操作：手机 QQ 登录目标账号 → App 里 `--adb-relogin --wait-approve 30`（脚本停在 QQ 授权页 30 秒，期间点「切换账号」登录另一个 QQ，时间到自动点同意）→ 自动抓包出票。
+
+## 8. 一条命令重新出票（auto_ticket.py）
+
+```bash
+cd client
+# A) 不碰手机：从 mitmdump 的 flows 文件里取最新一条 quickLoginV339 → 出票 → 出二维码/服务
+python3 auto_ticket.py --flows /tmp/lpx4/mitm6.flows --account qq --qr qr.png --serve --port 18765 --public-host 192.168.2.1
+
+# B) 全自动：手机 退出登录 → QQ登录 → 同意 → 抓包 → 出票 → 换 token
+python3 auto_ticket.py --adb-relogin --flows /tmp/lpx4/mitm6.flows --account qq --direct
+
+# C) 换账号：到 QQ 授权页后等 30s（手动点「切换账号」）
+python3 auto_ticket.py --adb-relogin --wait-approve 30 --flows /tmp/lpx4/mitm6.flows --account other --direct
+```
+
+- `auto_ticket.py` 用 `_latest_flow.py`（需要装有 mitmproxy 的解释器，默认 `/Library/Frameworks/Python.framework/Versions/3.13/bin/python3`，可用 `MITM_PYTHON` 改）读 flows；随后用 JSON-AES key/iv 解出明文并校验签名。
+- adb 驱动：自动处理「该账号已在其他手机登录」弹窗（点「我知道了」）、`MainActivity → 我的 → iv_title 设置 → 滚到底 退出登录 → 确定`、`BeforeLoginActivity/LoginHomeActivity → QQ登录 → 同意 → 回主界面`。
+- 直连换 token 遇到限频「请稍后重试!」会自动退避重试（15s/30s/45s）；实测 App 刚登录完立刻调会被限频，等 ~20–25s 再调即可成功。
+- 实测（2026-12-23 02:08–02:09）：`--adb-relogin` 自动完成退出→QQ授权（nonce 643220，sign_match=True）→出票 706 字符→等 25s 后 `--direct` status 1 → `LEPAO_ACCOUNT=qq apk_client.py --local form User/User` status 1；手机 curl 访问新二维码链接 → 「✅ 登录成功（QQ授权）」。
+
+## 9. 关于「二维码一直不变 / 自动刷新」
+
+- 二维码内容 = `http://<HOST>:<PORT>/t/<ticket>`，ticket 固定 → 图片不变；变的是它里面 QQ accesstoken 的有效期（~15 分钟）。
+- 想要新码：重新授权一次（`auto_ticket.py --adb-relogin …`）即可，一条命令出票 + 出二维码。
+- 无法做成「每分钟自动换票」：服务端要求 nonce/lpm7 与 QQ 授权请求一致，不能自行伪造新票。

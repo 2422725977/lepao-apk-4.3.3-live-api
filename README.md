@@ -18,7 +18,9 @@
 | [`client/apk_client.py`](client/apk_client.py) | 可运行客户端：双协议（`json` / `form`）+ 签名 + 响应解密，支持 `--local` 直连与 `adb shell curl` |
 | [`docs/07-quick-login-ticket.md`](docs/07-quick-login-ticket.md) | **跨机登录（QQ/微信授权凭证票据 → 二维码/链接 → 任意机器换 token）**：`quickLoginV339` 明文、签名、nonce/lpm7、错误对照、实测记录、微信 `type=3` 现状 |
 | [`client/qr_login.py`](client/qr_login.py) | 电脑后台扫码登录：起票 / 渲染二维码 / `--confirm` 本机确认 / 轮询 checkCode / 保存后台会话 |
-| [`client/quick_login_qr.py`](client/quick_login_qr.py) | **跨机登录**：真机捕获明文 → 票据（zlib+base64url）→ 二维码/链接 → 本地 HTTP 服务自动调 `quickLoginV339` 换 token |
+| [`client/quick_login_qr.py`](client/quick_login_qr.py) | **跨机登录**：真机捕获明文 → 票据（zlib+base64url）→ 二维码/链接 → 本地 HTTP 服务自动调 `quickLoginV339` 换 token；`--account` 多账号 |
+| [`client/auto_ticket.py`](client/auto_ticket.py) | **一条命令重新出票**：adb 自动 退出登录→QQ授权→同意，从 mitmdump flows 取最新 `quickLoginV339` → 解密 → 新票据/二维码/token（`--adb-relogin` `--account` `--serve` `--direct`） |
+| [`client/_latest_flow.py`](client/_latest_flow.py) | 辅助：用装有 mitmproxy 的解释器读 `.flows` 文件，输出最新一条匹配请求 |
 | [`data/live_capture.json`](data/live_capture.json) | 抓包请求参数键 + 解密响应（已脱敏） |
 | [`data/probe_results.json`](data/probe_results.json) | 2026-12-23 跑步面接口空参探测结果（status/info/404） |
 | [`data/endpoints.csv`](data/endpoints.csv) | 4.3.1 字符串表恢复的完整接口表（347 行） |
@@ -65,6 +67,8 @@ python3 client/quick_login_qr.py --ticket-file ticket.txt --serve --port 18765 -
 - 实测（2026-12-23 02:02）：票据二维码链接在**手机 curl 打开** → 页面「✅ 登录成功（QQ授权）」→ token 写入 `~/.lepao/token.json` → `apk_client.py --local form User/User` status 1。
 - 会话只绑 `mobileDeviceId`（不绑出口 IP）；票据含 QQ accesstoken/openid/nonce/lpm7，等同凭证，勿公开。
 - 微信：服务端有 `type=3` 分支（「openid或accesstoken参数无效」），需一次微信授权成功的凭证才能生成票据（本机微信未登录，App 微信授权失败）。详见 [`docs/07-quick-login-ticket.md`](docs/07-quick-login-ticket.md)。
+- **一票一账号**：票据绑定授权它的 QQ 账号（殇.）；别的账号要用得自己授权一次生成自己的票。`--account NAME` 让多账号 token 并存于 `~/.lepao/accounts/NAME.json`（`LEPAO_ACCOUNT=NAME` 选用）。
+- **自动重新出票**：`python3 client/auto_ticket.py --adb-relogin --flows /tmp/lpx4/mitm6.flows --account qq --direct`（实测 02:08 走通）；直连遇「请稍后重试!」自动退避重试。
 
 ## 一句话结论
 

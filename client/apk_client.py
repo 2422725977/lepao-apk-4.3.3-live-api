@@ -72,7 +72,8 @@ def load_identity() -> tuple[str, str, str]:
     token = os.environ.get("LEPAO_TOKEN")
     device = os.environ.get("LEPAO_DEVICE", DEFAULT_DEVICE)
     if not (uid and token):
-        p = os.path.expanduser("~/.lepao/token.json")
+        acct = os.environ.get("LEPAO_ACCOUNT")
+        p = os.path.expanduser(f"~/.lepao/accounts/{acct}.json" if acct else "~/.lepao/token.json")
         if os.path.exists(p):
             d = json.load(open(p))
             uid = uid or str(d.get("uid", ""))

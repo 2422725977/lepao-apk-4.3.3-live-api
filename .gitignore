@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+client/_cmd.sh
+qr.png

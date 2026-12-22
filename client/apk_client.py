@@ -84,7 +84,11 @@ def load_identity() -> tuple[str, str, str]:
 
 
 def _base_params(extra, uid, token, device, school_id) -> dict:
-    u, t, _ = load_identity() if (uid is None or token is None) else (uid, token, device)
+    if uid is None or token is None:
+        u, t, d = load_identity()
+        uid, token = uid or u, token or t
+        if device in (None, DEFAULT_DEVICE):
+            device = d          # token.json 里记录的登录设备（会话与设备绑定）
     p = {
         "version": "233", "version_name": "4.3.3",
         "mobileModel": DEFAULT_MODEL, "mobileDeviceId": device, "mobileOsVersion": "12",

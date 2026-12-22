@@ -10,9 +10,9 @@
    "info": "",
    "is_encrypt": 1,
    "data": {
-    "SecurityToken": "<redacted len=612>",
-    "AccessKeyId": "STS.jpsBUNM36tptmpCptZQAkGLBg",
-    "AccessKeySecret": "<redacted len=44>",
+    "SecurityToken": "<redacted>",
+    "AccessKeyId": "<redacted>",
+    "AccessKeySecret": "<redacted>",
     "Expiration": "2026-12-22T16:00:00Z",
     "bucket": "lptiyu-data",
     "callback": "eyJjYWxsYmFja1VybCI6Imh0dHBzOlwvXC9hcGkyLmxwdGl5dS5jb21cL3YzXC9hcGkucGhwXC9XcEluZGV4XC9vc3NDYWxsYmFjayIsImNhbGxiYWNrQm9keSI6ImJ1Y2tldD0ke2J1Y2tldH0mb2JqZWN0PSR7b2JqZWN0fSZldGFnPSR7ZXRhZ30mc2l6ZT0ke3NpemV9Jm1pbWVUeXBlPSR7bWltZVR5cGV9JmltYWdlSW5mby5oZWlnaHQ9JHtpbWFnZUluZm8uaGVpZ2h0fSZpbWFnZUluZm8ud2lkdGg9JHtpbWFnZUluZm8ud2lkdGh9JmltYWdlSW5mby5mb3JtYXQ9JHtpbWFnZUluZm8uZm9ybWF0fSIsImNhbGxiYWNrQm9keVR5cGUiOiJhcHBsaWNhdGlvblwveC13d3ctZm9ybS11cmxlbmNvZGVkIn0="

@@ -83,3 +83,5 @@ python3 client/quick_login_qr.py --ticket-file ticket.txt --serve --port 18765 -
 - **仍待抓**：`Run/setRunZone` 的 zone 键名、`Run/stopRunV278` 的完整业务体与 `flag` 头、`Run/getTimestampV278` 的「认证信息不全」原因 —— 需要 App 里点一次「开始乐跑」抓 2→4→8 的明文参数。
 - **扫码登录**：电脑后台链路三步全部跑通（见 06），卡在账号不是学校管理员（`checkCode` 回「你不是管理员」）。
 - **跨机登录（07）**：QQ 授权凭证票据 → 二维码/链接 → 任意机器换 token 已打通（`quickLoginV339`，JSON-AES + salt 签名，nonce 须沿用捕获值，绑 mobileDeviceId 不绑 IP）；微信分支 `type=3` 待微信授权成功后的凭证。
+
+| docs/10 | QQ 网页 OAuth 远程授权：relay.mjs 远程浏览器 + qq-catcher.apk 接收器 + qq_web_login.py 换 token |

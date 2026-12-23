@@ -1,0 +1,13 @@
+[Unit]
+Description=Lepao QQ OAuth relay (headless Chromium per client session)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/lepao-qq/tools/relay
+ExecStart=/usr/bin/node relay.mjs --port 8899 --public https://qq.codexi.cn
+Environment=NODE_ENV=production
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

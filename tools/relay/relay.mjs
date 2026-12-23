@@ -28,10 +28,13 @@ const AUTHZ = `https://graph.qq.com/oauth2.0/m_authorize?response_type=token&cli
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LOGIN_PY = path.resolve(HERE, '../../client/qq_web_login.py');
 
-const browser = await chromium.launch({ headless: true, executablePath: CHROME });
+const fs = await import('node:fs');
+const browser = await chromium.launch({ headless: true, ...(fs.existsSync(CHROME) ? { executablePath: CHROME } : {}) });
 const sessions = new Map();   // id -> {id,name,page,cdp,shot,shotAt,token,openid,login,busy,note,created}
 
-async function newSession(name) {
+const safeName = (n) => String(n || '').replace(/[^0-9A-Za-z_\u4e00-\u9fa5-]/g, '_').slice(0, 40) || ('client-' + crypto.randomBytes(3).toString('hex'));
+async function newSession(rawName) {
+  const name = safeName(rawName);
   const id = crypto.randomBytes(6).toString('hex');
   const ctx = await browser.newContext({
     viewport: { width: VW, height: VH }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
@@ -150,7 +153,7 @@ http.createServer(async (req, res) => {
     if (sub === '/') { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); return res.end(pageHtml(s.id)); }
     if (sub === '/shot.jpg') { const b = await jpeg(s); res.writeHead(b ? 200 : 503, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }); return res.end(b || ''); }
     if (sub === '/state') { res.writeHead(200, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ note: s.note, token: s.token, openid: s.openid, login: s.login })); }
+      return res.end(JSON.stringify({ note: s.note, login: s.login })); }
     if (sub === '/tap') { const { x, y } = await readJson(req); await s.page.mouse.click(x, y); res.writeHead(200); return res.end('ok'); }
     if (sub === '/key') { const { k } = await readJson(req); await s.page.keyboard.press(k); res.writeHead(200); return res.end('ok'); }
     if (sub === '/text') { const { t } = await readJson(req); await s.page.keyboard.insertText(String(t || '')); res.writeHead(200); return res.end('ok'); }

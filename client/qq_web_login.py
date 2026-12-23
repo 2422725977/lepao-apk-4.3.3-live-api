@@ -65,6 +65,8 @@ def main() -> None:
         print(json.dumps({"status": r.get("status"), "info": r.get("info"), "data": data}, ensure_ascii=False, indent=2))
         raise SystemExit(1)
 
+    import re
+    args.account = re.sub(r"[^0-9A-Za-z_\u4e00-\u9fa5-]", "_", args.account)[:40] or "qqweb"
     os.makedirs(ACCT_DIR, exist_ok=True)
     rec = {
         "name": args.account, "uid": data.get("uid"), "token": data.get("token"),

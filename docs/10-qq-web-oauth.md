@@ -29,7 +29,18 @@ curl -s -A "<iPhone UA>" "https://graph.qq.com/oauth2.0/m_authorize?response_typ
 
 ## 2 两条落地路径
 
-### A. 远程中转（客户在自己电脑/手机上操作，Mac 跑浏览器）
+### A. 客户自助链接（推荐；**客户自己授权，代跑的人不碰密码**）
+
+每个客户一条独立链接、独立浏览器上下文（cookie 隔离，不会串号）：
+
+```bash
+cd tools/relay && node relay.mjs --port 8899 --public http://<内网或公网地址>:8899
+# 打开 http://<...>:8899/ → 填客户名 → 得到 /s/<id> → 发给客户
+# 客户在自己手机/电脑上：输 QQ 号 → 密码（或扫码）→ 同意授权 → 页面显示 ✅
+# 结果：~/.lepao/accounts/<客户名>.json（uid/token 已就绪，直接代跑）
+```
+
+### A2. 单人调试版（自己测链路用）
 
 `tools/relay/relay.mjs`：headless Chrome 打开上面的移动授权页 → 把画面以 jpeg 推到客户浏览器 →
 客户的点击/输入经 `/tap` `/key` `/text` 转发回 Chrome（`Input.insertText`）→ 授权成功那一下，

@@ -146,7 +146,7 @@ python3 auto_ticket.py --adb-relogin --wait-approve 30 --flows /tmp/lpx4/mitm6.f
 
 - 二维码内容 = `http://<HOST>:<PORT>/t/<ticket>`，ticket 固定 → 图片不变；变的是它里面 QQ accesstoken 的有效期（~15 分钟）。
 - 想要新码：重新授权一次（`auto_ticket.py --adb-relogin …`）即可，一条命令出票 + 出二维码。
-- 无法做成「每分钟自动换票」：服务端要求 nonce/lpm7 与 QQ 授权请求一致，不能自行伪造新票。
+- ~~无法做成「每分钟自动换票」：服务端要求 nonce/lpm7 与 QQ 授权请求一致，不能自行伪造新票。~~ **已证伪（2026-12-23 15:32 实测）**：删掉 `lpm7`、改掉 `nonce` 均仍 status 1；之前的失败全是同一账号 ~30s 一次的限频。详见 [`docs/09-remote-authorize.md`](09-remote-authorize.md)。
 
 ## 10. 登录态分享与续期（`--refresh`）
 

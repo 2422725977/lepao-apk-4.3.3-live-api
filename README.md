@@ -18,6 +18,8 @@
 | [`client/apk_client.py`](client/apk_client.py) | 可运行客户端：双协议（`json` / `form`）+ 签名 + 响应解密，支持 `--local` 直连与 `adb shell curl` |
 | `apk_client.py --refresh` | 登录态续期：`Login/RefreshToken`（JSON 协议）换新 access/refresh 并写回账号文件（实测 status 1） |
 | [`client/accounts.py`](client/accounts.py) | **多客户账号管理**：`list` 列出所有账号/到期、`check` 逐个验活、`refresh` 批量续期；配合 `auto_ticket.py --account NAME` 一客户一文件 |
+| [`client/remote_auth.py`](client/remote_auth.py) | **远程授权**：起 scrcpy + 停在 QQ 授权页 N 秒给客户自己点同意 → 自动抓票出 token（`--account` `--wait` `--tailscale`） |
+| [`docs/09-remote-authorize.md`](docs/09-remote-authorize.md) | 远程授权三种方式 + 实测：`lpm7` 可省、`nonce` 可改、只剩 30s 限频 |
 | [`docs/08-duipao-multi-account.md`](docs/08-duipao-multi-account.md) | 代跑多客户流程：收新客户（客户本人 QQ 授权）→ 管理 → 续期 |
 | [`docs/07-quick-login-ticket.md`](docs/07-quick-login-ticket.md) | **跨机登录（QQ/微信授权凭证票据 → 二维码/链接 → 任意机器换 token）**：`quickLoginV339` 明文、签名、nonce/lpm7、错误对照、实测记录、微信 `type=3` 现状 |
 | [`client/qr_login.py`](client/qr_login.py) | 电脑后台扫码登录：起票 / 渲染二维码 / `--confirm` 本机确认 / 轮询 checkCode / 保存后台会话 |
